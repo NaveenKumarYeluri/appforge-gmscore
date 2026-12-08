@@ -13,6 +13,7 @@ import com.google.android.gms.common.internal.CertData
 import com.google.android.gms.common.internal.IGoogleCertificatesApi
 import com.google.android.gms.dynamic.IObjectWrapper
 import com.google.android.gms.dynamic.ObjectWrapper
+import org.microg.gms.common.PackageSpoofUtils
 import org.microg.gms.common.PackageUtils
 import org.microg.gms.common.isGooglePackage
 import org.microg.gms.utils.ExtendedPackageInfo
@@ -81,7 +82,12 @@ class GoogleCertificatesImpl : IGoogleCertificatesApi.Stub() {
             ?: return GoogleCertificatesLookupResponse(false, "context has no package manager", 5, 1)
         val callingPackage = query.callingPackage
             ?: return GoogleCertificatesLookupResponse(false, "callingPackage is null", 5, 1)
-        val packageInfo = packageManager.getExtendedPackageInfo(callingPackage)
+        // Cloned apps declare their original identity in manifest metadata. Resolve
+        // that before certificate lookup so a renamed/re-signed Google app is
+        // verified against the installed stock package.
+        val resolvedPackage = PackageSpoofUtils.spoofPackageName(packageManager, callingPackage)
+            ?: callingPackage
+        val packageInfo = packageManager.getExtendedPackageInfo(resolvedPackage)
         if (!packageInfo.isInstalled)
             return GoogleCertificatesLookupResponse(false, "callingPackage not found", 4, 1)
         return if (packageInfo.isGooglePackage || (allowPlatform && packageInfo.isPlatformPackage)) {
