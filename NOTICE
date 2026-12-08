@@ -1,0 +1,20 @@
+AppForge GmsCore
+================
+
+This distribution is a modified build of microG GmsCore.
+
+Upstream project:
+  microG GmsCore — https://github.com/microg/GmsCore
+  Copyright 2013-2025 microG Project Team
+  Licensed under the Apache License, Version 2.0.
+
+ReVanced compatibility changes:
+  ReVanced GmsCore — https://github.com/ReVanced/GmsCore
+  Licensed under the Apache License, Version 2.0.
+
+AppForge changes:
+  - Rebased the ReVanced identity/side-by-side changes onto microG 0.3.18.
+  - Builds the `app.revanced.android.gms` variant for AppForge and ReVanced.
+  - Signed and published by the AppForge release workflow.
+
+The full Apache License, Version 2.0 is in `LICENSE`.

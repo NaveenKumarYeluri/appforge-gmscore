@@ -1,5 +1,20 @@
 # microG Services
 
+> **AppForge GmsCore build**
+>
+> This tree is AppForge's build of the ReVanced GmsCore fork, rebased onto
+> upstream microG 0.3.18. It keeps the ReVanced-compatible identity
+> (`app.revanced.android.gms`, account type `app.revanced`) so it can serve both
+> ReVanced-patched apps and AppForge clones — see `appforge-build.yml`.
+>
+> **License:** Apache-2.0. Based on microG GmsCore
+> (Copyright 2013-2025 microG Project Team) and the ReVanced GmsCore fork.
+> Original license and copyright notices are preserved.
+>
+> **Signing:** AppForge signs the APK with its release key. An existing
+> ReVanced-signed GmsCore must be uninstalled before installing this build
+> (different signing key), which also clears its stored accounts.
+
 [![Build status](https://github.com/microg/GmsCore/actions/workflows/build.yml/badge.svg)](https://github.com/microg/GmsCore/actions/workflows/build.yml)
 <a href=TRANSLATION.md>
 <img src="https://hosted.weblate.org/widget/microg/svg-badge.svg" alt="Translation status" />
