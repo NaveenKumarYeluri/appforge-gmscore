@@ -38,6 +38,7 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.Set;
 
+import org.microg.gms.common.AppContextHolder;
 import org.microg.gms.utils.ExtendedPackageInfo;
 
 /**
@@ -61,6 +62,7 @@ public class GServicesProvider extends ContentProvider {
 
     @Override
     public boolean onCreate() {
+        AppContextHolder.init(getContext());
         databaseHelper = new DatabaseHelper(getContext());
         return true;
     }

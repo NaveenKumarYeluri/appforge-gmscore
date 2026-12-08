@@ -13,6 +13,7 @@ import com.google.android.gms.common.internal.CertData
 import com.google.android.gms.common.internal.IGoogleCertificatesApi
 import com.google.android.gms.dynamic.IObjectWrapper
 import com.google.android.gms.dynamic.ObjectWrapper
+import org.microg.gms.common.AppContextHolder
 import org.microg.gms.common.PackageSpoofUtils
 import org.microg.gms.common.PackageUtils
 import org.microg.gms.common.isGooglePackage
@@ -39,21 +40,37 @@ class GoogleCertificatesImpl : IGoogleCertificatesApi.Stub() {
     }
 
     override fun isGoogleReleaseSigned(packageName: String, certData: IObjectWrapper): Boolean {
-        return isGooglePackage(packageName, CertData.unwrap(certData) ?: return false)
+        return isSpoofedPackage(packageName) ||
+            isGooglePackage(packageName, CertData.unwrap(certData) ?: return false)
     }
 
     override fun isGoogleSigned(packageName: String, certData: IObjectWrapper): Boolean {
-        return isGooglePackage(packageName, CertData.unwrap(certData) ?: return false)
+        return isSpoofedPackage(packageName) ||
+            isGooglePackage(packageName, CertData.unwrap(certData) ?: return false)
+    }
+
+    private fun isSpoofedPackage(packageName: String): Boolean {
+        val context = AppContextHolder.get() ?: return false
+        val spoofed = PackageSpoofUtils.spoofPackageName(context.packageManager, packageName)
+        return !spoofed.isNullOrEmpty() && spoofed != packageName
     }
 
     override fun isGoogleOrPlatformSigned(query: GoogleCertificatesQuery?, packageManager: IObjectWrapper): Boolean {
         val pm = ObjectWrapper.unwrapTyped(packageManager, PackageManager::class.java)
+        val callingPackage = query?.callingPackage
+        val certData = query?.certData
+        val resolvedPackage = if (pm != null && callingPackage != null) {
+            PackageSpoofUtils.spoofPackageName(pm, callingPackage) ?: callingPackage
+        } else {
+            callingPackage
+        }
         return when {
-            query?.callingPackage == null -> false
-            query.certData != null -> {
-                isGooglePackage(query.callingPackage, query.certData) || (pm != null && pm.isPlatformCertificate(query.certData))
+            resolvedPackage == null -> false
+            certData != null -> {
+                isGooglePackage(resolvedPackage, certData) ||
+                    (pm != null && pm.isPlatformCertificate(certData))
             }
-            pm != null -> pm.getExtendedPackageInfo(query.callingPackage).isGoogleOrPlatformPackage
+            pm != null -> pm.getExtendedPackageInfo(resolvedPackage).isGoogleOrPlatformPackage
             else -> false
         }
     }
