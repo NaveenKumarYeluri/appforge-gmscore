@@ -40,6 +40,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import okio.ByteString.Companion.toByteString
 import org.microg.gms.common.Constants
+import org.microg.gms.common.PackageSpoofUtils
 import org.microg.gms.profile.Build
 import org.microg.gms.utils.getFirstSignatureDigest
 import org.microg.gms.utils.singleInstanceOf
@@ -317,10 +318,20 @@ class PoTokenHelper(val context: Context) {
         val keySet = KeySet.ADAPTER.decode(Base64.decode(keySetStr, Base64.DEFAULT))
         Log.d(TAG, "buildPoToken: keySetStr: $keySetStr tokenDesc: $tokenDesc tokenBackup: $tokenBackup")
 
+        val packageManager = context.packageManager
+        val spoofedPackageName = PackageSpoofUtils.spoofPackageName(
+            packageManager, packageName
+        ) ?: packageName
+        val spoofedSignatureDigest = packageManager.getFirstSignatureDigest(
+            spoofedPackageName, "SHA-256"
+        )
+        val realSignatureDigest = packageManager.getFirstSignatureDigest(
+            packageName, "SHA-256"
+        )
         val poTokenInfoData: ByteArray = PoTokenInfo(
             inputData = inputData.toByteString(),
-            pkgName = packageName,
-            pkgSignSha256 = context.packageManager.getFirstSignatureDigest(packageName, "SHA-256")?.toByteString(),
+            pkgName = spoofedPackageName,
+            pkgSignSha256 = (spoofedSignatureDigest ?: realSignatureDigest)?.toByteString(),
             tokenData = Base64.decode(tokenDesc, Base64.DEFAULT).toByteString()
         ).encode()
 
